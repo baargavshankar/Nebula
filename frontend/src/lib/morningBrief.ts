@@ -3,7 +3,7 @@
  *
  * ON-DEMAND ONLY (Baargav's correction, 2026-12-31): whenever he asks
  * "Nebula, morning briefing", she answers then. No fixed time, no schedule.
- * Core content: around-the-world news only. No CSK. Weather/calendar/
+ * Core content: AI news/trends around the world only (Baargav correction 2). Not general world news, no CSK. Weather/calendar/
  * WhatsApp+Gmail summary are optional topics, off by default.
  *
  * NOT wired yet: this module only holds settings, topic parsing and the
@@ -11,13 +11,13 @@
  *  - weather: a free no-key weather API (e.g. Open-Meteo) for Baargav's city.
  *  - calendar: his own Google Calendar via OAuth read-only (he signs in
  *    himself; no password/token in code), or on-device calendar permission.
- *  - world news: public news headlines (RSS/search), top stories around
- *    the world, source named; no copied articles, headline + gist only.
+ *  - AI world news: public headlines (RSS/search) on AI news/trends
+ *    around the world, source named; headline + gist only, no copying.
  *  - messages: the WhatsApp-notification + Gmail summary from messageBrief.ts.
  * No scheduling/alarm is wanted for the briefing.
  */
 
-export type BriefTopic = 'worldNews' | 'weather' | 'calendar' | 'messages';
+export type BriefTopic = 'aiNews' | 'weather' | 'calendar' | 'messages';
 
 export type MorningBriefSettings = {
   enabled: boolean;
@@ -32,7 +32,7 @@ export type MorningBriefSettings = {
 export const DEFAULT_MORNING_BRIEF_SETTINGS: MorningBriefSettings = {
   enabled: true,
   city: '',
-  topics: { worldNews: true, weather: false, calendar: false, messages: false },
+  topics: { aiNews: true, weather: false, calendar: false, messages: false },
   speakAloud: true,
 };
 
@@ -55,7 +55,7 @@ export type MorningBriefParts = {
   greetingName?: string;
   weather?: string; // e.g. "Chennai, 29 degrees, light rain by evening"
   calendar?: string[]; // e.g. ["10 AM team call", "6 PM gym"]
-  worldNews?: string[]; // top world headline gists, source named by caller
+  aiNews?: string[]; // AI-around-the-world headline gists, source named by caller
   messages?: string; // already-formatted WhatsApp+Gmail summary
 };
 
@@ -72,10 +72,10 @@ export function formatMorningBrief(parts: MorningBriefParts, settings: MorningBr
   } else if (settings.topics.calendar && parts.calendar) {
     lines.push('Nothing on your calendar today.');
   }
-  if (settings.topics.worldNews && parts.worldNews?.length) lines.push(`Around the world: ${parts.worldNews.join(' ')}`);
+  if (settings.topics.aiNews && parts.aiNews?.length) lines.push(`AI around the world: ${parts.aiNews.join(' ')}`);
   if (settings.topics.messages && parts.messages) lines.push(parts.messages);
   if (lines.length === 1) {
-    lines.push('I could not fetch world news yet — it is not connected.');
+    lines.push('I could not fetch AI news yet — it is not connected.');
   }
   return lines.join(' ');
 }

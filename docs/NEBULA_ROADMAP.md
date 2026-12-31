@@ -109,18 +109,19 @@ Baargav asked to add both. Design/stubs are in
 **neither is wired to Android/data yet** and the stubs fetch/fire nothing.
 (Call-answering assistant was offered and Baargav said no — not planned.)
 
-### Morning briefing (on-demand only, world news)
+### Morning briefing (on-demand only, AI around the world)
 
 - **On-demand only** (Baargav's correction, 2026-12-31): whenever he asks
   "Nebula, morning briefing" / "good morning" / "brief me", she answers
   then. **No fixed time, no schedule, no alarm.**
-- Core content: **around-the-world news only** — top world headlines,
-  headline + one-line gist with source named, no copied articles, from
-  free public news sources (RSS/search). **No CSK** in the briefing.
+- Core content: **AI news/trends around the world only** (Baargav
+  correction 2) — not general world news, **no CSK**. Headline + one-line
+  gist with source named, no copied articles, from free public sources
+  (RSS/search).
 - Weather, calendar and the WhatsApp + Gmail summary exist as optional
   topics in the stub, **off by default**; Baargav can enable them later.
 - Spoken aloud with the brain lit, and shown as text/notification.
-- Honest limits: if world news is not connected/fetchable, Nebula says so
+- Honest limits: if AI news is not connected/fetchable, Nebula says so
   — never invents headlines.
 
 ### Voice reminders
