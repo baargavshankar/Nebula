@@ -1,0 +1,155 @@
+name: Build Nebula APK
+
+# Builds Nebula's Android test APK (debug-signed) and publishes it to
+# GitHub Releases. Nebula is Baargav's fork of OpenUltron (Apache-2.0);
+# see LICENSE and NOTICE. No secrets are used: debug signing only.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-nebula-apk.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nebula-apk
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RELEASE_TAG: nebula-v0.1.0-test
+      APK_NAME: Nebula-v0.1.0-test-debug.apk
+    steps:
+      - name: Check out Nebula
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Use the pinned npm
+        run: |
+          corepack enable
+          corepack prepare npm@11.19.0 --activate || npm install -g npm@11.19.0
+          node --version
+          npm --version
+
+      - name: Set up Rust with Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: android/src-tauri
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 35 and NDK 27
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Generate Nebula brain PNG icons from SVG
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin
+          SVG=frontend/public/nebula-brain.svg
+          if [ -f "$SVG" ]; then
+            rsvg-convert -w 1024 -h 1024 "$SVG" -o android/src-tauri/icons/icon.png
+            RES=android/src-tauri/gen/android/app/src/main/res
+            for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+              set -- $spec
+              for name in ic_launcher ic_launcher_round; do
+                target="$RES/mipmap-$1/$name.png"
+                if [ -f "$target" ]; then
+                  rsvg-convert -w "$2" -h "$2" "$SVG" -o "$target"
+                  echo "icon: $target ($2 px)"
+                fi
+              done
+            done
+          else
+            echo "No $SVG found; keeping existing icons."
+          fi
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend for Tauri
+        working-directory: frontend
+        run: npm run build:tauri
+
+      - name: Build debug APK (arm64)
+        working-directory: android
+        run: ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64
+
+      - name: Collect APK
+        run: |
+          APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "No APK produced" >&2
+            find android/src-tauri/gen/android/app/build/outputs -type f || true
+            exit 1
+          fi
+          echo "Built: $APK"
+          cp "$APK" "$APK_NAME"
+          ls -lh "$APK_NAME"
+          sha256sum "$APK_NAME" | tee "$APK_NAME.sha256"
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-test-apk
+          path: |
+            ${{ env.APK_NAME }}
+            ${{ env.APK_NAME }}.sha256
+          if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Nebula v0.1.0 (test build)
+          prerelease: true
+          overwrite_files: true
+          files: |
+            ${{ env.APK_NAME }}
+            ${{ env.APK_NAME }}.sha256
+          body: |
+            ## Nebula v0.1.0 — first test APK 🧠
+
+            Baargav's own fork of OpenUltron (Apache-2.0, credit in LICENSE/NOTICE),
+            rebranded as **Nebula**: glowing human-brain core with connecting
+            dots/synapses, wake word **"Nebula"**.
+
+            ### Install on motorola edge 40
+            1. Download `Nebula-v0.1.0-test-debug.apk` below.
+            2. Tap it and allow "Install unknown apps" for your browser/files app if Android asks.
+            3. Open **Nebula**, add a free AI key (Google/OpenRouter/NVIDIA) or link a PC, and tap the brain to talk.
+            4. **Do NOT grant Accessibility (Pilot) permission on day one.** Test voice chat first.
+
+            ### Honest notes
+            - This is a **debug/test build** (debug-signed, arm64), not a Play Store release.
+            - Package ID is still `com.ultron.phone` for this first test, so it installs alongside/replacing an Ultron test build with the same ID.
+            - WhatsApp + Gmail briefing is planned/stubbed in the repo roadmap, **not wired yet**.
+            - Real phone-call briefings would need a paid cloud calling service later; free voice briefing comes first.
