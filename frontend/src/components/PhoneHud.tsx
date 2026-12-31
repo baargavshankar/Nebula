@@ -284,7 +284,7 @@ export function PilotButton({ state, onStart }: { state: PilotCard; onStart: () 
 }
 
 const CSS = `
-.jv-phone{--text:#fff3f0;--muted:#cdaea9;--glass:rgba(34,12,12,.62);--edge:rgba(255,255,255,.13);--warm:#ff9a5a;--spring:cubic-bezier(.2,.9,.25,1.15);
+.jv-phone{--text:#eaf6fd;--muted:#9fc3d8;--glass:rgba(4,24,42,.62);--edge:rgba(255,255,255,.13);--warm:#7a5cff;--spring:cubic-bezier(.2,.9,.25,1.15);
   background:#050102;font-family:"Geist Variable",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .jv-phone .jv-splash .jv-brand{font:300 30px/1 "Geist Variable",sans-serif;letter-spacing:.34em;margin-right:-.34em}
 .jv-phone .jv-splash .jv-sub{font-family:"Geist Variable",sans-serif}
@@ -310,7 +310,7 @@ const CSS = `
 .ph-id span.on::before{border-color:#4be08a;background:#4be08a}
 .ph-ico{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:var(--text);transition:background .2s,opacity .12s}
 .ph-ico.on{background:var(--text);color:#1a0505}
-.ph-dot{position:relative}.ph-dot::after{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--acc) 60%,var(--warm));box-shadow:0 0 0 2px #050102}
+.ph-dot{position:relative}.ph-dot::after{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--acc) 60%,var(--warm));box-shadow:0 0 0 2px #030b16}
 .ph-core{align-self:center;flex:0 1 auto;display:block;width:min(100vw,50dvh);aspect-ratio:1;min-height:0;margin:auto 0 0;padding:0;border:0;background:none;border-radius:50%}
 .ph-core .jv-canvas{position:absolute;inset:0;width:100%;height:100%}
 /* no taps: as it turns, the ring's square corners reach over the top buttons */

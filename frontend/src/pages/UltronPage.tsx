@@ -57,7 +57,7 @@ type Look = 'orb' | 'humanoid';
 type Line = { role: 'user' | 'ultron' | 'system'; text: string; meta?: string };
 
 const ACCENTS = {
-  ultron: { label: 'Nebula amber', c: '#ffb347' },
+  ultron: { label: 'Nebula blue', c: '#4db8e8' },
   neon: { label: 'Neon blue', c: '#2f9bff' },
   arc: { label: 'Arc cyan', c: '#3ee6ff' },
   crimson: { label: 'Crimson', c: '#ff4d5e' },
@@ -2940,7 +2940,7 @@ function Meter({ label, pct, value, spark, mini, warn = 'high' }: { label: strin
 }
 
 const CSS = `
-.jv{--bg:#070203;--panel:rgba(18,4,6,.42);--line:color-mix(in srgb,var(--acc) 28%,transparent);--text:#ffe8e4;--muted:#c49a95;
+.jv{--bg:#030b16;--panel:rgba(4,24,42,.42);--line:color-mix(in srgb,var(--acc) 28%,transparent);--text:#e3f2fb;--muted:#8fb4c9;
   position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;color:var(--text);
   background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--acc) 14%,#160405) 0%,var(--bg) 55%,#000 100%);
   font:15px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -2959,7 +2959,7 @@ const CSS = `
 .jv-panel.jv-bill::after{bottom:0;right:0}.jv-bill-x{position:absolute;top:12px;right:12px;z-index:1}
 .jv-bill-ask{display:flex;flex-direction:column;gap:14px;min-width:0}.jv-bill .jv-bill-ask h2{margin:0;font:650 32px/1.15 "Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;text-transform:none;color:var(--text);text-wrap:balance}
 .jv-bill-ask p{margin:0;font-size:15px;color:color-mix(in srgb,var(--text) 80%,transparent);overflow-wrap:anywhere}.jv-bill-ask img{width:150px;height:150px;flex:none;border-radius:10px}
-.jv-treat{display:flex;align-items:center;gap:18px;padding-right:44px}.jv-treat svg{width:104px;height:100px;flex:none;animation:jv-treat .5s cubic-bezier(.2,1.5,.4,1)}.jv-treat b{display:block;font-size:1.5em;color:color-mix(in srgb,var(--acc) 45%,#ffd9a8);animation:jv-treat .5s cubic-bezier(.2,1.5,.4,1)}
+.jv-treat{display:flex;align-items:center;gap:18px;padding-right:44px}.jv-treat svg{width:104px;height:100px;flex:none;animation:jv-treat .5s cubic-bezier(.2,1.5,.4,1)}.jv-treat b{display:block;font-size:1.5em;color:color-mix(in srgb,var(--acc) 45%,#d7e6f2);animation:jv-treat .5s cubic-bezier(.2,1.5,.4,1)}
 .jv-steam{fill:none;stroke:#ffe9dc;stroke-width:3;stroke-linecap:round;stroke-dasharray:14 8;opacity:.7;animation:jv-steam 1.2s linear infinite}@keyframes jv-steam{to{stroke-dashoffset:-22}}@keyframes jv-treat{from{opacity:0;transform:translateY(14px) scale(.8)}}@media(prefers-reduced-motion:reduce){.jv-treat *{animation:none}}
 .jv-bill-free{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.jv-bill .jv-reset{display:inline-flex;align-items:center;justify-content:center;padding:0 16px;font-size:13px;text-decoration:none;color:var(--text)}
 .jv-pay{display:flex;gap:18px;align-items:center}.jv-pay>div{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}

@@ -7,7 +7,9 @@ promised that the platforms do not allow.
 ## Done in the rebrand pass
 
 - App name: **Nebula** (Android label, window title, web title, HUD brand).
-- Visual: a glowing **human brain** (two hemispheres, longitudinal fissure,
+- Visual: a glowing **steel-blue human brain** (`#4db8e8` glow, deep-blue
+  shadows, violet `#7a5cff` synapse links, silver `#d7e6f2` highlights;
+  two hemispheres, longitudinal fissure,
   folded gyri-like surface, synapse sparks) instead of the red orb. It pulses
   and fires more synapses with voice loudness while listening/speaking.
 - Wake word: **"Nebula"** (the old "Ultron" still works as a fallback).

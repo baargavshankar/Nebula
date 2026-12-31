@@ -44,7 +44,7 @@ const LANGS: Record<Settings['lang'], string> = {
 type LookId = Settings['orb'] | 'humanoid';
 const LOOKS: [LookId, string, string][] = [
   ['neural', 'Legacy orb', 'The red orb from OpenUltron'],
-  ['classic', 'Nebula brain', 'A glowing human brain with firing synapses. Lighter, for older phones'],
+  ['classic', 'Nebula brain', 'A glowing steel-blue human brain with firing synapses. Lighter, for older phones'],
   ['humanoid', 'Humanoid', 'The hologram, full screen'],
 ];
 const lookOf = (s: Settings): LookId => (s.look === 'humanoid' ? 'humanoid' : s.orb);
