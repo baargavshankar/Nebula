@@ -5,7 +5,7 @@ import type { PhoneLink } from '../lib/phone';
 
 export type SetupStep = 'start' | 'key' | 'gemma';
 const NAMES: Record<Provider, string> = { openrouter: 'OpenRouter', nvidia: 'NVIDIA', google: 'Google', claude: 'Claude', openai: 'OpenAI' };
-const BRAINS: (Provider | 'other')[] = ['openrouter', 'nvidia', 'google', 'claude', 'openai', 'other'];
+const BRAINS: (Provider | 'other')[] = ['google', 'openrouter', 'nvidia', 'claude', 'openai', 'other'];
 const SIGN_IN: Record<Provider, string> = {
   openrouter: 'It’s free, no card needed.',
   nvidia: 'It’s free; it may ask for your phone number.',
@@ -34,33 +34,33 @@ export function PhoneSetup(p: { link: PhoneLink; step: SetupStep; onStep: (s: Se
   const clouds = cloudNames(link);
   const ready = clouds.length > 0 || gemma?.state === 'ready';
   return (
-    <div className="pu" role="dialog" aria-modal="true" aria-label="Set up Ultron">
+    <div className="pu" role="dialog" aria-modal="true" aria-label="Set up Nebula">
       <header>
         {step === 'start' ? <span /> : <button className="ph-ico" onClick={() => setStep('start')} aria-label="Back"><ArrowLeft size={24} /></button>}
         <button className="ph-ico" onClick={p.onClose} aria-label="Close setup"><X size={24} /></button>
       </header>
       {step === 'start' && (
         <>
-          <h2>How should I think?</h2>
-          <p>Pick one. Each has a free way, and you can add the others later.</p>
-          <button className="pu-way" onClick={p.onScan}>
-            <Monitor size={26} aria-hidden />
-            <span><b>Link my PC</b><small>Already use Ultron there? Scan its code. Your AI keys and OmniRoute come along.</small></span>
-          </button>
-          <button className="pu-way" onClick={() => setStep('key')}>
+          <div className="pu-hero">
+            <img src="nebula-brain.svg" alt="" width={148} height={148} />
+            <h2>Nebula</h2>
+            <p>Hi, I’m Nebula — your own AI on this phone. Give me a free brain key and we can talk. No account with me, and your key stays on this phone.</p>
+          </div>
+          <button className="pu-way pu-primary" onClick={() => setStep('key')}>
             {clouds.length ? <Check size={26} aria-hidden /> : <KeyRound size={26} aria-hidden />}
-            <span><b>AI key</b><small>{clouds.length ? `Ready: ${clouds.join(', ')}` : 'Free from OpenRouter, NVIDIA or Google. Or your own Claude or OpenAI.'}</small></span>
+            <span><b>{clouds.length ? 'Nebula is ready' : 'Add a free AI key'}</b><small>{clouds.length ? `Ready: ${clouds.join(', ')}. Tap to add another.` : 'Google, OpenRouter or NVIDIA — free, no card. This is the easy way.'}</small></span>
           </button>
           <button className="pu-way" onClick={() => setStep('gemma')}>
             {gemma?.state === 'ready' ? <Check size={26} aria-hidden /> : <Smartphone size={26} aria-hidden />}
-            <span><b>On this phone</b><small>{gemma?.state === 'ready' ? 'Ready: Google Gemma' : 'Google Gemma. No key, private, works offline. 2.5 GB.'}</small></span>
+            <span><b>On this phone, offline</b><small>{gemma?.state === 'ready' ? 'Ready: Google Gemma' : 'Google Gemma. No key, private, works offline. 2.5 GB download.'}</small></span>
           </button>
-          <button className={ready ? 'jv-reset jv-go' : 'jv-reset'} onClick={p.onClose}>{ready ? 'Done' : 'Later'}</button>
+          <button className={ready ? 'jv-reset jv-go' : 'jv-reset'} onClick={p.onClose}>{ready ? 'Start talking to Nebula' : 'Later'}</button>
+          <button className="pu-linkpc" onClick={p.onScan}><Monitor size={18} aria-hidden /> Link a PC instead</button>
         </>
       )}
       {step === 'key' && (
         <>
-          <h2>Your AI keys</h2>
+          <h2>Give Nebula a brain</h2>
           <KeyStep link={link} onSave={p.onSave} />
         </>
       )}
@@ -135,7 +135,7 @@ export function KeyStep({ link, onSave }: { link: PhoneLink; onSave: (l: PhoneLi
 
   return (
     <>
-      <p>Free ones take turns when one is busy. A paid one is used only while you switch it on, and it then answers first.</p>
+      <p>Pick Google, OpenRouter or NVIDIA — all free. Free ones take turns when one is busy. A paid one is used only while you switch it on, and it then answers first.</p>
       {BRAINS.map((b) => {
         const free = FREE.includes(b as Provider);
         const pcHasAvail = !free && !!pc.paid_available?.includes(b as Paid);
@@ -212,7 +212,7 @@ export function GemmaStep({ link, gemma, onSave, onDone }: { link: PhoneLink; ge
         <>
           <progress max={100} value={s === 'checking' ? 100 : pct} aria-label="Gemma download" />
           <p role="status">
-            {s === 'checking' ? 'Checking the download…' : s === 'waiting' ? `Waiting for Wi‑Fi (${pct}%). Already on Wi‑Fi? Your phone may count it as metered, like a hotspot. Set it to “Unmetered” in the phone’s Wi‑Fi settings.` : `${pct}%. You can leave Ultron, it goes on.`}
+            {s === 'checking' ? 'Checking the download…' : s === 'waiting' ? `Waiting for Wi‑Fi (${pct}%). Already on Wi‑Fi? Your phone may count it as metered, like a hotspot. Set it to “Unmetered” in the phone’s Wi‑Fi settings.` : `${pct}%. You can leave Nebula, it goes on.`}
           </p>
         </>
       )}
@@ -234,24 +234,31 @@ export function GemmaStep({ link, gemma, onSave, onDone }: { link: PhoneLink; ge
 }
 
 export const SETUP_CSS = `
-.pu{position:absolute;inset:0;z-index:11;display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding:max(env(safe-area-inset-top),36px) 20px max(env(safe-area-inset-bottom),28px);background:#0d0404;color:var(--text);font:400 16px/1.45 "Geist Variable",sans-serif}
+.pu{position:absolute;inset:0;z-index:11;display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding:max(env(safe-area-inset-top),36px) 20px max(env(safe-area-inset-bottom),28px);background:radial-gradient(120% 60% at 50% 0%,#0a2a47 0%,#030b16 55%);--acc:#4db8e8;--muted:#8fb4c9;--edge:rgba(77,184,232,.28);color:var(--text);font:400 16px/1.45 "Geist Variable",sans-serif}
 .pu>header{display:flex;justify-content:space-between;flex:none}
 .pu h2{margin:0 0 -4px;font-size:32px;font-weight:300;line-height:1.15;letter-spacing:-.02em}
-.pu p{margin:0;color:var(--muted)}.pu p:empty{display:none}.pu .pu-warn{color:#ffb4a0}
-.pu-way{display:flex;align-items:center;gap:18px;flex:none;min-height:96px;padding:18px 20px;border:1px solid var(--edge);border-radius:28px;background:#1d0b0b;color:var(--text);text-align:left;font:inherit}
-.pu-way:active{background:#2c1010}.pu-way svg{flex:none;color:var(--acc)}
+.pu p{margin:0;color:var(--muted)}.pu p:empty{display:none}.pu .pu-warn{color:#ffc4a3}
+.pu-way{display:flex;align-items:center;gap:18px;flex:none;min-height:96px;padding:18px 20px;border:1px solid var(--edge);border-radius:28px;background:rgba(10,32,54,.72);color:var(--text);text-align:left;font:inherit}
+.pu-way:active{background:rgba(23,58,92,.85)}.pu-way svg{flex:none;color:var(--acc)}
 .pu b{font-weight:500}.pu-way b{font-size:18px}.pu small{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:var(--muted)}
 .pu .jv-reset{flex:none;width:100%;min-height:52px;border:1px solid var(--edge);border-radius:26px;background:none;color:var(--text);font:500 16px "Geist Variable",sans-serif}
 .pu .jv-go{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,transparent)}.pu .jv-reset:disabled{opacity:.5}
-.pu-ai{flex:none;display:flex;flex-direction:column;gap:16px;padding:6px 20px;border:1px solid var(--edge);border-radius:28px;background:#1d0b0b}
+.pu-ai{flex:none;display:flex;flex-direction:column;gap:16px;padding:6px 20px;border:1px solid var(--edge);border-radius:28px;background:rgba(10,32,54,.72)}
 .pu-ai>div:first-child{display:flex;align-items:center;gap:16px}.pu-ai>div:first-child>button{flex:1;min-height:60px;padding:0;border:0;background:none;color:var(--text);text-align:left;font:inherit}
-.pu-ai>:last-child:not(:first-child){margin-bottom:14px}.pu-cost{display:flex;flex-direction:column;gap:12px}.pu-cost p{color:#ffb4a0}
+.pu-ai>:last-child:not(:first-child){margin-bottom:14px}.pu-cost{display:flex;flex-direction:column;gap:12px}.pu-cost p{color:#ffc4a3}
 .pu ol{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:18px}
 .pu li{position:relative;padding-left:42px;counter-increment:s}
 .pu li::before{content:counter(s);position:absolute;left:0;top:-3px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);text-align:center;font-size:15px;line-height:28px}
 .pu li .jv-reset{margin-top:12px}
 .pu form{display:flex;gap:10px}.pu form .jv-reset{width:auto;padding:0 22px}
-.pu input[type=password]{flex:1;min-width:0;height:52px;padding:0 18px;border:1px solid var(--edge);border-radius:26px;background:#1d0b0b;color:var(--text);font:inherit}
+.pu input[type=password]{flex:1;min-width:0;height:52px;padding:0 18px;border:1px solid var(--edge);border-radius:26px;background:rgba(10,32,54,.72);color:var(--text);font:inherit}
 .pu progress{width:100%;height:8px;accent-color:var(--acc)}
 .pu-check{display:flex;gap:16px;align-items:center;min-height:56px}.pu-check input{flex:none;width:24px;height:24px;accent-color:var(--acc)}
+
+.pu-primary{border-color:rgba(77,184,232,.65);background:linear-gradient(150deg,rgba(53,167,217,.34),rgba(122,92,255,.22))}
+.pu-linkpc{align-self:center;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;background:none;color:var(--muted);font:500 15px "Geist Variable",sans-serif}
+.pu-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:6px 8px 2px}
+.pu-hero img{border-radius:34px;box-shadow:0 0 44px rgba(77,184,232,.45)}
+.pu-hero h2{font-size:42px;font-weight:300;letter-spacing:.22em;margin-right:-.22em;color:#e3f2fb}
+.pu-hero p{max-width:34ch}
 `;

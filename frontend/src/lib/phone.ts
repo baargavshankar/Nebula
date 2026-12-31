@@ -249,7 +249,7 @@ export async function readQr(v: HTMLVideoElement): Promise<string> {
 
 // ------------------------------------------------------------------- cameras
 export const ALLOW_CAMERA = (): string =>
-  onWebPhone() ? 'Allow it for this page in your browser’s settings, then open the camera again.' : 'Allow it in Android Settings, Apps, Ultron, Permissions.';
+  onWebPhone() ? 'Allow it for this page in your browser’s settings, then open the camera again.' : 'Allow it in Android Settings, Apps, Nebula, Permissions.';
 export type Cam = 'back' | 'front' | 'both';
 
 /** "open the front camera", "use both cameras", "flip the camera", "exit vision": which one, or null. */

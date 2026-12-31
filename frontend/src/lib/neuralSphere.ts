@@ -153,10 +153,10 @@ export function drawSphere(g: CanvasRenderingContext2D, mesh: Mesh, c: number, R
       g.quadraticCurveTo((x0 + x1) / 2 - (y1 - y0) * bend, (y0 + y1) / 2 + (x1 - x0) * bend, x1, y1);
     }
     g.strokeStyle = col;
-    g.globalAlpha = (0.10 + layer * 0.12) * (0.8 + level * 0.6);
+    g.globalAlpha = (0.16 + layer * 0.16) * (0.85 + level * 0.6);
     g.lineWidth = lw * (2.2 + layer * 0.8); // soft bloom pass
     g.stroke();
-    g.globalAlpha = (0.25 + layer * 0.25) * (0.85 + level * 0.5);
+    g.globalAlpha = (0.38 + layer * 0.28) * (0.9 + level * 0.5);
     g.strokeStyle = layer === 2 ? '#bfe9ff' : col;
     g.lineWidth = lw * (0.45 + layer * 0.3);
     g.stroke();
