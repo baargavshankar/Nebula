@@ -331,6 +331,7 @@ export function UltronPage() {
   const flyingRef = useRef(flying);
   flyingRef.current = flying;
   const [pilotCard, setPilotCard] = useState<PilotCard | null>(null); // the tip banner at every tap on Pilot, with Pilot's own button under it
+  useEffect(()=>{const t=new URLSearchParams(location.hash.slice(1)).get('access_token');if(t){localStorage.setItem('nebula.gmail.token',t);history.replaceState(null,'',location.pathname)}},[]);
   useEffect(() => (pilotCard === 'off' ? whenPilotReady(() => setPilotCard('ready')) : undefined), [pilotCard]);
   const tapPilot = () => (flyingRef.current ? setFlying(false) : void pilotState().then(setPilotCard));
   const togglePilot = () =>
