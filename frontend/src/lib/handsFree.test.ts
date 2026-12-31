@@ -23,8 +23,8 @@ describe('shouldAutoStartMic', () => {
     expect(shouldAutoStartMic({ ...ready, tourOpen: true })).toBe(false);
   });
 
-  it('does not auto-start on mobile phone view', () => {
-    expect(shouldAutoStartMic({ ...ready, onPhone: true })).toBe(false);
+  it('auto-starts on the phone too, so "Hey Nebula" works hands-free', () => {
+    expect(shouldAutoStartMic({ ...ready, onPhone: true })).toBe(true);
   });
 
   it('does not re-start after the user already stopped it this session', () => {
@@ -37,21 +37,22 @@ describe('shouldAutoStartMic', () => {
 });
 
 describe('transcriptStandbyHint', () => {
-  it('explains Space and Hands-free when hands-free is off', () => {
+  it('explains tap-to-talk and Hands-free when hands-free is off', () => {
     const hint = transcriptStandbyHint(false, false);
-    expect(hint).toContain('Space');
+    expect(hint).toContain('Tap the brain');
     expect(hint).toContain('Hands-free');
+    expect(hint).toContain('Hey Nebula');
   });
 
   it('tells the user they can speak anytime when hands-free is on without wake word', () => {
     const hint = transcriptStandbyHint(true, false);
     expect(hint).toContain('Hands-free is on');
-    expect(hint).toContain('without pressing Space');
+    expect(hint).toContain('speak anytime');
   });
 
-  it('reminds the user to say Ultron when wake word is also enabled', () => {
+  it('reminds the user to say Hey Nebula when wake word is also enabled', () => {
     const hint = transcriptStandbyHint(true, true);
-    expect(hint).toContain('Hands-free is on');
-    expect(hint).toContain('Ultron');
+    expect(hint).toContain('Listening');
+    expect(hint).toContain('Hey Nebula');
   });
 });
