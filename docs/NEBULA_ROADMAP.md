@@ -68,3 +68,36 @@ summary — who sent it, from where, and a one-line description.
   read aloud (existing upstream rule, kept).
 - Nothing is connected and no credentials are added until Baargav signs in
   himself through the official flows.
+
+## Planned: "Nebula, clear notifications" (Baargav said yes, 2026-12-31)
+
+Baargav asked whether Nebula can clear his notifications on voice command
+and said yes to adding it. Design/stub is in
+`frontend/src/lib/messageBrief.ts` (`clearNotifications(scope)`,
+`parseClearCommand`, `CLEAR_NOTIFICATION_PHRASES`); it is **not wired to
+Android yet** and the stub clears nothing.
+
+- Voice phrases (after the "Nebula" wake word): "clear notifications" /
+  "clear all notifications" (all), "clear WhatsApp notifications"
+  (WhatsApp only), "clear Gmail notifications" / "clear mail
+  notifications" (Gmail only).
+- Android route: the same **notification-access permission** as the
+  WhatsApp briefings, granted by Baargav himself for Nebula's
+  `NoticeService` (`NotificationListenerService`). All =
+  `cancelAllNotifications()`; WhatsApp/Gmail only = walk
+  `getActiveNotifications()`, match package (`com.whatsapp` /
+  `com.whatsapp.w4b`, `com.google.android.gm`), `cancelNotification(key)`
+  each. Needs a small native Tauri command bridge that does not exist yet.
+  Without the permission, Nebula must say so and offer the settings
+  screen — never pretend it cleared anything.
+- Honest limits: **ongoing notifications cannot be dismissed** by any app
+  (call in progress, music playing, downloads, VPN, some system ones), so
+  Nebula reports "cleared N, M could not be cleared". Clearing only
+  removes the notification from the shade; the WhatsApp message / Gmail
+  mail itself is not deleted.
+- Safety: no undo, and a misheard command could wipe notifications he
+  still needs, so **clear-all asks once by default**
+  (`confirmBeforeClearAll: true` — "Clear all notifications? Say yes or
+  no"); Baargav can turn that off in settings. Scoped clears don't ask.
+  Voice command only — no auto-clearing on a schedule or on arrival
+  unless he explicitly enables it later.

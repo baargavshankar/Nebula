@@ -15,6 +15,10 @@
  * Summary shape Baargav asked for: who sent it, from where, short description.
  * Login codes / banking notifications must never be read aloud — the caller
  * keeps the existing NoticeRules/PilotRules filtering before using this.
+ *
+ * Also planned (Baargav said yes, 2026-12-31): "Nebula, clear
+ * notifications" — clear all, or only WhatsApp, or only Gmail. Design/stub
+ * at the bottom of this file; NOT wired to Android yet.
  */
 
 export type BriefSource = 'whatsapp' | 'gmail' | 'other';
@@ -37,6 +41,8 @@ export type MessageBriefSettings = {
   speakOnArrival: boolean;
   /** Also include both sources in the scheduled morning/evening brief. */
   includeInDailyBrief: boolean;
+  /** "Clear notifications" voice command settings (see stub below). */
+  clearNotifications?: ClearNotificationsSettings;
 };
 
 export const DEFAULT_MESSAGE_BRIEF: MessageBriefSettings = {
@@ -44,6 +50,7 @@ export const DEFAULT_MESSAGE_BRIEF: MessageBriefSettings = {
   gmail: { enabled: true, connected: false },
   speakOnArrival: true,
   includeInDailyBrief: true,
+  clearNotifications: { confirmBeforeClearAll: true },
 };
 
 const WHATSAPP_PACKAGES = new Set(['com.whatsapp', 'com.whatsapp.w4b']);
@@ -85,4 +92,100 @@ export function summariseBrief(messages: IncomingMessage[], settings = DEFAULT_M
  */
 export function connectGmail(): { ok: false; reason: string } {
   return { ok: false, reason: 'Gmail connection is not wired yet. It will use Google sign-in (read-only), never a password.' };
+}
+
+/**
+ * "Nebula, clear notifications" — design/stub (Baargav said yes 2026-12-31).
+ *
+ * Voice phrases (after the "Nebula" wake word):
+ *  - "clear notifications" / "clear all notifications"  -> scope 'all'
+ *  - "clear WhatsApp notifications"                     -> scope 'whatsapp'
+ *  - "clear Gmail notifications" / "clear mail notifications" -> 'gmail'
+ *
+ * How it will work on Android (not wired yet):
+ *  - Needs the same notification-access permission as the briefings above:
+ *    Baargav grants it himself in Android Settings > Notification access
+ *    for Nebula's NoticeService (NotificationListenerService). Without it,
+ *    Nebula must say so and offer to open that settings screen — never
+ *    pretend it cleared anything.
+ *  - scope 'all': NoticeService.cancelAllNotifications().
+ *  - scope 'whatsapp' / 'gmail': iterate
+ *    NoticeService.getActiveNotifications(), keep only keys whose package
+ *    matches sourceOfPackage() above, then cancelNotification(key) each.
+ *    The frontend will call this through a Tauri command; that native
+ *    bridge does not exist yet, so clearNotifications() below is a safe
+ *    no-op stub that only reports what it WOULD do.
+ *  - Honest limit: some notifications cannot be dismissed by any app —
+ *    ongoing/foreground-service notifications (calls in progress, music
+ *    playing, downloads, VPN, etc.) and a few system ones stay. Nebula
+ *    should report "cleared N, M could not be cleared" instead of
+ *    claiming the shade is empty.
+ *  - Clearing a notification does NOT delete the WhatsApp message or the
+ *    Gmail mail itself; it only removes it from the notification shade.
+ *
+ * Safety:
+ *  - Clearing is destructive to the shade (no undo), and a misheard wake
+ *    word could wipe notifications Baargav still needs. Default:
+ *    confirmBeforeClearAll = true — for scope 'all' Nebula asks once
+ *    ("Clear all notifications? Say yes or no") and only clears on yes.
+ *    Baargav can turn the confirmation off in settings once he trusts it.
+ *    Scoped clears (WhatsApp-only / Gmail-only) do not ask, since the
+ *    phrase already names exactly what goes.
+ *  - Never auto-clear on a schedule or on arrival unless Baargav
+ *    explicitly enables such a setting later; voice command only.
+ */
+
+export type ClearScope = 'all' | 'whatsapp' | 'gmail';
+
+export type ClearNotificationsSettings = {
+  /** Ask once before clearing ALL notifications. Default true (see above). */
+  confirmBeforeClearAll: boolean;
+};
+
+export const DEFAULT_CLEAR_NOTIFICATIONS: ClearNotificationsSettings = {
+  confirmBeforeClearAll: true,
+};
+
+/** Spoken phrases mapped to scope, for the voice-command router. */
+export const CLEAR_NOTIFICATION_PHRASES: Record<ClearScope, string[]> = {
+  all: ['clear notifications', 'clear all notifications', 'clear my notifications'],
+  whatsapp: ['clear whatsapp notifications', 'clear whatsapp'],
+  gmail: ['clear gmail notifications', 'clear mail notifications', 'clear gmail'],
+};
+
+/** Match a heard phrase (wake word already stripped) to a clear scope. */
+export function parseClearCommand(heard: string): ClearScope | null {
+  const t = heard.toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  for (const scope of ['whatsapp', 'gmail', 'all'] as ClearScope[]) {
+    if (CLEAR_NOTIFICATION_PHRASES[scope].some((p) => t === p || t.endsWith(p))) return scope;
+  }
+  return null;
+}
+
+export type ClearResult =
+  | { ok: false; needsConfirmation: true; prompt: string }
+  | { ok: false; reason: string }
+  | { ok: true; cleared: number; couldNotClear: number };
+
+/**
+ * Stub until the native Tauri/NoticeService bridge is built. It never
+ * clears anything; it only enforces the confirmation rule and explains.
+ * When wired, replace the final return with the native call described
+ * above and report the real cleared/couldNotClear counts.
+ */
+export function clearNotifications(
+  scope: ClearScope,
+  opts: { confirmed?: boolean; settings?: ClearNotificationsSettings } = {},
+): ClearResult {
+  const settings = opts.settings ?? DEFAULT_CLEAR_NOTIFICATIONS;
+  if (scope === 'all' && settings.confirmBeforeClearAll && !opts.confirmed) {
+    return { ok: false, needsConfirmation: true, prompt: 'Clear all notifications? Say yes or no.' };
+  }
+  return {
+    ok: false,
+    reason:
+      'Clearing notifications is not wired yet. It will use Android notification access ' +
+      '(NoticeService cancelAllNotifications / cancelNotification) once Baargav grants it; ' +
+      'ongoing notifications like calls or music cannot be dismissed.',
+  };
 }
