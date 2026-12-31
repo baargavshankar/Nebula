@@ -84,7 +84,7 @@ jobs:
           if [ -f "$SVG" ]; then
             rsvg-convert -w 1024 -h 1024 "$SVG" -o android/src-tauri/icons/icon.png
             RES=android/src-tauri/gen/android/app/src/main/res
-            for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            for spec in "mdpi 108" "hdpi 162" "xhdpi 216" "xxhdpi 324" "xxxhdpi 432"; do
               set -- $spec
               for name in ic_launcher ic_launcher_round; do
                 target="$RES/mipmap-$1/$name.png"
