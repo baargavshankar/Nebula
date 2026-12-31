@@ -139,3 +139,13 @@ Baargav asked to add both. Design/stubs are in
   Baargav himself; reminders persisted so they survive app restart, and
   rescheduled after reboot (`BOOT_COMPLETED`). None of this native wiring
   exists yet, so the stub must not promise a reminder will fire.
+## Free automation APIs (Baargav said "add all", 2026-12-31)
+
+Gemini / OpenRouter / Groq free brain keys, Gmail + Google Calendar via
+Baargav's own OAuth, free AI news RSS, Open-Meteo weather (no key), phone
+speech + optional ElevenLabs free tier, Android notification/Accessibility/
+alarm permissions, WhatsApp via notifications only. Paid calling
+(Bland/Vapi/Twilio) excluded — Baargav declined. Full table, where to get
+each key, and the never-commit-keys rule: [NEBULA_APIS.md](NEBULA_APIS.md).
+Settings stub: `frontend/src/lib/apiSettings.ts` (masked key fields, empty
+defaults, nothing wired yet).
