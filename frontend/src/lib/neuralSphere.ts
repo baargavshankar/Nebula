@@ -1,7 +1,10 @@
 /**
- * Ultron's "mind": a 3D web of glowing filaments drawn on a 2D canvas.
+ * Nebula's brain: a 3D web of glowing filaments drawn on a 2D canvas, shaped
+ * like a human brain — two hemispheres split by a longitudinal fissure, a
+ * flattened underside, and folded (gyri-like) surface lumpiness. Synapse
+ * sparks run along the strands and light nodes up as they arrive.
  *
- * Nodes sit on and inside a sphere, each wired to its nearest neighbours once
+ * Nodes sit on and inside that brain shape, each wired to its nearest neighbours once
  * at start-up. Every frame the web is rotated, projected with perspective,
  * stroked with additive blending (so overlapping strands bloom), and sparks run
  * along the strands. `level` (0..1, the live voice loudness) swells the web and
@@ -46,7 +49,16 @@ export function makeMesh(shell = 700, inner = 220, links = 3, sparks = 90): Mesh
       x = Math.cos(a) * ring; y = u; z = Math.sin(a) * ring;
       r = 0.08 + Math.pow(rnd(), 0.7) * 0.6; // tendrils toward the core
     }
-    pts.set([x * r, y * r, z * r], i * 3);
+    // Reshape the sphere into a brain: wider than tall, longer front-to-back,
+    // hemispheres pushed apart along x (the fissure), underside flattened,
+    // and a folded surface so the silhouette reads as gyri, not a ball.
+    const fold = 1 + 0.07 * Math.sin(x * 9 + y * 5) * Math.cos(z * 8 - y * 4);
+    let bx = x * r * 1.18 * fold + Math.sign(x || 1) * 0.09;
+    let by = y * r * 0.8 * fold;
+    const bz = z * r * 0.95 * fold;
+    if (by < -0.42) by = -0.42 + (by + 0.42) * 0.35; // flat base of the brain
+    bx *= 1 - 0.12 * Math.max(0, -by); // taper toward the brain stem
+    pts.set([bx, by, bz], i * 3);
     seed[i] = rnd() * Math.PI * 2;
   }
   const edges: number[] = [];

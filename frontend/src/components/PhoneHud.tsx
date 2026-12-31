@@ -156,7 +156,7 @@ export function PhoneHud(p: Parameters<typeof ChatBar>[0] & {
 
       <header className="ph-top">
         <div className="ph-id">
-          <b>ULTRON</b>
+          <b>NEBULA</b>
           <span className={p.linked ? 'on' : ''}>{p.linked ? 'Linked to your PC' : native ? 'Standalone' : 'Not linked'}</span>
         </div>
         {native && (

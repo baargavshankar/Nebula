@@ -43,13 +43,13 @@ const LANGS: Record<Settings['lang'], string> = {
 };
 type LookId = Settings['orb'] | 'humanoid';
 const LOOKS: [LookId, string, string][] = [
-  ['neural', 'Neural orb', 'The red orb that reacts to everything. Ultron’s own'],
-  ['classic', 'Web orb', 'A glowing web. Lighter, for older phones'],
+  ['neural', 'Legacy orb', 'The red orb from OpenUltron'],
+  ['classic', 'Nebula brain', 'A glowing human brain with firing synapses. Lighter, for older phones'],
   ['humanoid', 'Humanoid', 'The hologram, full screen'],
 ];
 const lookOf = (s: Settings): LookId => (s.look === 'humanoid' ? 'humanoid' : s.orb);
 const HELP: [title: string, text: string, say?: string][] = [
-  ['Talk to it', 'Tap the orb and speak, or type below.', 'What’s the weather in Pune?'],
+  ['Talk to it', 'Tap the brain and speak, or type below.', 'What’s the weather in Pune?'],
   ['Quick commands', 'Alarms, timers, music, volume, calls and opening apps work at once, without an AI key.', 'Set a timer for 10 minutes'],
   ['Show it something', 'Tap the camera, point it at a menu, a plant or a page, and ask.', 'Translate this'],
   ['Let it use your apps', 'Tap the crosshair and say the task. Pilot asks before it posts, sends, buys or deletes, and STOP ends it.', 'Open the calculator and work out 5 plus 4'],

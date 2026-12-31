@@ -1,3 +1,11 @@
+# Nebula 🧠
+
+**Nebula is Baargav's fork of [OpenUltron](https://github.com/codeWithNitish01/OpenUltron)** (itself built on Stanford's OpenJarvis), rebranded with a glowing human-brain visual instead of the red orb: two hemispheres, folded surface, and synapse sparks that light up while it listens and speaks. Say **"Nebula"** to wake it.
+
+Original project, license and credits are kept intact below and in [LICENSE](LICENSE) / [NOTICE](NOTICE) (Apache-2.0). See [docs/NEBULA_ROADMAP.md](docs/NEBULA_ROADMAP.md) for planned features (Gmail + WhatsApp message briefings) and their honest limits.
+
+---
+
 <div align="center">
 
 <img src="assets/ultron-banner.png" alt="Open Ultron: the glowing red neural orb next to the word ULTRON" width="820">
