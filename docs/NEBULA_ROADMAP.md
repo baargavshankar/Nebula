@@ -109,23 +109,19 @@ Baargav asked to add both. Design/stubs are in
 **neither is wired to Android/data yet** and the stubs fetch/fire nothing.
 (Call-answering assistant was offered and Baargav said no — not planned.)
 
-### Morning briefing
+### Morning briefing (on-demand only, world news)
 
-- Trigger: scheduled at a configurable local time (default 07:30) or on
-  demand — "Nebula, good morning" / "morning briefing" / "brief me".
-- Topics (each toggleable in settings): **weather** (free no-key API such
-  as Open-Meteo for his city), **calendar** (his own Google Calendar via
-  OAuth read-only, signed in by him, or on-device calendar permission),
-  **CSK news** (public headlines filtered to CSK/Dhoni, headline + one-line
-  gist with source named, no copied articles), and the **WhatsApp + Gmail
-  summary** from the message-briefing plan above.
-- Spoken aloud with the brain lit, and shown as a notification; can be set
-  to notification-only. Must respect Do Not Disturb / silent mode.
-- Honest limits: a topic with no connected source is skipped, never
-  invented; if nothing is connected Nebula says so. Scheduled speaking
-  needs an Android exact-alarm/foreground trigger (native bridge, not yet
-  built) and may be delayed by battery optimisation unless Baargav exempts
-  Nebula.
+- **On-demand only** (Baargav's correction, 2026-12-31): whenever he asks
+  "Nebula, morning briefing" / "good morning" / "brief me", she answers
+  then. **No fixed time, no schedule, no alarm.**
+- Core content: **around-the-world news only** — top world headlines,
+  headline + one-line gist with source named, no copied articles, from
+  free public news sources (RSS/search). **No CSK** in the briefing.
+- Weather, calendar and the WhatsApp + Gmail summary exist as optional
+  topics in the stub, **off by default**; Baargav can enable them later.
+- Spoken aloud with the brain lit, and shown as text/notification.
+- Honest limits: if world news is not connected/fetchable, Nebula says so
+  — never invents headlines.
 
 ### Voice reminders
 
