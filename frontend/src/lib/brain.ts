@@ -13,7 +13,7 @@ type Other = { base: string; key: string; model: string };
 export type Provider = 'nvidia' | 'openrouter' | 'google' | 'claude' | 'openai';
 /** The ones that cost you money. They answer only after you switch one on; 'other' is any AI you or the PC set up by address. */
 export type Paid = 'claude' | 'openai' | 'other';
-export const FREE: Provider[] = ['nvidia', 'openrouter', 'google'];
+export const FREE: Provider[] = ['google', 'openrouter', 'nvidia']; // Baargav order: Gemini, OpenRouter, NVIDIA
 export type AiKeys = VaultPcKeys;
 export type Route = { name: string; url: string; key: string; body: Record<string, unknown> } | { name: 'Gemma' };
 

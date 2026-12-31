@@ -30,6 +30,8 @@ import { answer, cloudNames, errorText, forgetPcKeys, gemmaState, openKeyPage, p
 import { hydrateVault } from '../lib/vault';
 import { parseCommand, runCommand } from '../lib/commands';
 import { dropReply, noticeCommand, replyWaits } from '../lib/notices';
+import { messageBriefCommand } from '../lib/messageBrief';
+import { reminderCommand } from '../lib/reminders';
 import { routineCommand } from '../lib/routines';
 import { fly, pilotState, whenPilotReady } from '../lib/pilot';
 import { lessons, parseTask, runTask } from '../lib/teach';
@@ -1105,7 +1107,7 @@ export function UltronPage() {
         return go('idle');
       }
       // Your notifications; also the yes or no to a reply, so before anything else.
-      const noticed = onNativePhone() && !visionRef.current ? await noticeCommand(text, isSynced()) : null;
+      const noticed = onNativePhone() && !visionRef.current ? (await reminderCommand(text)) ?? (await messageBriefCommand(text)) ?? await noticeCommand(text, isSynced()) : null;
       // A task you taught comes first: its name may read like a command ("open YouTube and…").
       const known = onNativePhone() && !noticed ? await lessons() : [];
       const task = onNativePhone() && !noticed ? parseTask(text, known.map((l) => l.name)) : null;

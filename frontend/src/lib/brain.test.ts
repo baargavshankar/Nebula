@@ -39,8 +39,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe('which brain answers', () => {
   it('uses the PC’s keys, but your own key wins', () => {
     const r = routes({ ...link, nvidia: NV }, { nvidia: 'pc-nv', openrouter: 'pc-or' }, ask, null, false);
-    expect([...new Set(names(r))]).toEqual(['NVIDIA', 'OpenRouter']);
-    expect([...new Set(r.map((x) => 'key' in x && x.key))]).toEqual([NV, 'pc-or']);
+    expect([...new Set(names(r))]).toEqual(['OpenRouter', 'NVIDIA']);
+    expect([...new Set(r.map((x) => 'key' in x && x.key))]).toEqual(['pc-or', NV]);
   });
   it('Gemma steps in last, or first when you choose so, and alone when there is no key', () => {
     expect(names(routes({ ...link, nvidia: NV }, {}, ask, null, true))).toEqual(['NVIDIA', 'Gemma']);
@@ -154,9 +154,9 @@ it('a paid AI never answers unless you switched that one on', () => {
   const other = { base: 'https://api.deepseek.com/v1', key: 'ds', model: 'x' };
   const all = { ...link, claude: CL, openai: OA, nvidia: NV, cloudKey: 'mine' };
   const got = (more: object) => [...new Set(names(routes({ ...all, ...more }, { claude: CL, openai: OA, openrouter: OR, other }, ask, null, true)))];
-  expect(got({})).toEqual(['NVIDIA', 'OpenRouter', 'Gemma']);
-  expect(got({ paid: 'claude' })).toEqual(['Claude', 'NVIDIA', 'OpenRouter', 'Gemma']);
-  expect(got({ paid: 'other' })).toEqual(['Your AI', 'NVIDIA', 'OpenRouter', 'Gemma']);
+  expect(got({})).toEqual(['OpenRouter', 'NVIDIA', 'Gemma']);
+  expect(got({ paid: 'claude' })).toEqual(['Claude', 'OpenRouter', 'NVIDIA', 'Gemma']);
+  expect(got({ paid: 'other' })).toEqual(['Your AI', 'OpenRouter', 'NVIDIA', 'Gemma']);
   expect(got({ off: ['nvidia'] })).toEqual(['OpenRouter', 'Gemma']);
   expect(why('OpenAI', new Error('429'))).toMatch(/enough credits/);
 });

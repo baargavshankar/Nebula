@@ -197,3 +197,23 @@ export async function clearNotifications(
   if (got.state !== 'ready') return { ok: false, reason: 'Android hasn’t given me your notifications yet. Try again in a moment.' };
   return { ok: true, cleared: got.cleared, couldNotClear: got.couldNotClear };
 }
+
+import { fetchNotices } from './notices';
+/** Voice: WhatsApp+Gmail briefing. WhatsApp/Gmail notifications via notification access; Gmail OAuth token if connected. */
+export function isMessageBriefCommand(t:string){return /(whatsapp|gmail|mail|message).*(brief|summary|check|new)|brief.*(whatsapp|gmail|mail|message)|check my (whatsapp|gmail|mail|messages)/i.test(t)}
+export async function gmailOAuthMessages():Promise<IncomingMessage[]>{
+ const token=localStorage.getItem('nebula.gmail.token'); if(!token) return [];
+ const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=5&q=is:unread',{headers:{Authorization:`Bearer ${token}`}}); if(!r.ok) return [];
+ const j=await r.json(); const out:IncomingMessage[]=[];
+ for(const m of j.messages||[]){const d=await (await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`,{headers:{Authorization:`Bearer ${token}`}})).json();const h=Object.fromEntries((d.payload?.headers||[]).map((x:any)=>[x.name,x.value]));out.push({source:'gmail',sender:h.From||'Gmail',from:'Gmail',preview:h.Subject||d.snippet||'',ts:Number(d.internalDate||Date.now())})}
+ return out;
+}
+/** Start Google OAuth read-only. Requires Baargav's own OAuth client ID saved as nebula.gmail.clientId (only he can create it). */
+export function startGmailOAuth():string{const id=localStorage.getItem('nebula.gmail.clientId');if(!id)return 'Gmail OAuth needs your Google OAuth client ID in settings first. WhatsApp and Gmail notifications already work with notification access.';const u=new URL('https://accounts.google.com/o/oauth2/v2/auth');u.searchParams.set('client_id',id);u.searchParams.set('redirect_uri',location.origin+'/gmail-oauth');u.searchParams.set('response_type','token');u.searchParams.set('scope','https://www.googleapis.com/auth/gmail.readonly');window.open(u.toString(),'_blank');return 'Opening Google sign-in for Gmail read-only.'}
+export async function messageBriefCommand(text:string):Promise<string|null>{
+ if(/connect gmail/i.test(text)) return startGmailOAuth();
+ if(!isMessageBriefCommand(text)) return null;
+ const got=await fetchNotices().catch(()=>null); if(!got||typeof got==='string') return got||'I could not read notifications.';
+ const msgs:IncomingMessage[]=got.filter((n:any)=>!n.code&&!n.hidden).map((n:any)=>({source:sourceOfPackage(n.pkg||''),sender:n.who||n.app,from:n.app,preview:n.text,ts:n.ts||Date.now()})).filter((m:IncomingMessage)=>m.source!=='other');
+ const oauth=await gmailOAuthMessages().catch(()=>[]); return summariseBrief([...msgs,...oauth]);
+}

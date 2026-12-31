@@ -134,6 +134,8 @@ class NoticePlugin(private val activity: Activity) : Plugin(activity) {
         val hidden = Build.VERSION.SDK_INT >= 35 && NoticeRules.isHidden(text, placeholder(), talk?.messages.orEmpty().map { m -> m.person?.name })
         return JSObject().apply {
             put("key", n.key)
+            put("pkg", n.packageName)
+            put("ts", n.postTime)
             put("app", app)
             put("who", if (hidden) "" else who.take(80))
             put("text", if (hidden || NoticeRules.hasCode("$who $text")) "" else text.take(600))

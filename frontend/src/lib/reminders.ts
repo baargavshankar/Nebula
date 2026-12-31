@@ -92,3 +92,10 @@ export function applyReminderReply(reminder: Reminder, reply: Exclude<ReminderRe
 export function formatReminderSpoken(reminder: Reminder): string {
   return `Reminder: ${reminder.task}. Say snooze, or done.`;
 }
+import { invoke } from '@tauri-apps/api/core';
+export async function reminderCommand(text:string):Promise<string|null>{
+ const clean=text.replace(/^(hey\s+)?nebula[\s,.!]*/i,'');
+ const p=parseReminderCommand(clean); if(!p) return null;
+ const id=String(Date.now());
+ try{await invoke('plugin:ultronreminder|schedule',{id,task:p.task,dueAt:p.dueAt});return p.spokenConfirm}catch{return 'I could not set that reminder. Allow notifications and exact alarms for Nebula, then ask again.'}
+}

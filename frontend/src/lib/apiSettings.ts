@@ -8,15 +8,16 @@
 // committed to this repo, pasted in chat, or logged. Defaults below are
 // empty on purpose. Nothing here calls any API yet.
 
-export type BrainProvider = 'gemini' | 'openrouter' | 'groq';
+export type BrainProvider = 'gemini' | 'openrouter' | 'nvidia' | 'groq';
 export type VoiceProvider = 'phone' | 'elevenlabs';
 
 export interface ApiSettings {
-  // Brain — free keys, masked in UI. Fallback order: Gemini -> OpenRouter -> Groq.
+  // Brain — free keys, masked in UI. Fallback order: Gemini -> OpenRouter -> NVIDIA.
   brainProviderOrder: BrainProvider[];
   geminiApiKey: string;
   openRouterApiKey: string;
   groqApiKey: string;
+  nvidiaApiKey: string;
 
   // Mail/calendar — Baargav's own Google OAuth (read-only first).
   // No key fields: OAuth tokens live in on-device secure storage only.
@@ -39,10 +40,11 @@ export interface ApiSettings {
 }
 
 export const DEFAULT_API_SETTINGS: ApiSettings = {
-  brainProviderOrder: ['gemini', 'openrouter', 'groq'],
+  brainProviderOrder: ['gemini', 'openrouter', 'nvidia'],
   geminiApiKey: '',
   openRouterApiKey: '',
   groqApiKey: '',
+  nvidiaApiKey: '',
   gmailConnected: false,
   calendarConnected: false,
   aiNewsFeeds: [],
@@ -67,6 +69,7 @@ export function configuredBrainProviders(settings: ApiSettings): BrainProvider[]
     gemini: settings.geminiApiKey,
     openrouter: settings.openRouterApiKey,
     groq: settings.groqApiKey,
+    nvidia: settings.nvidiaApiKey,
   };
   return settings.brainProviderOrder.filter((p) => keys[p].trim().length > 0);
 }

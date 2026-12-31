@@ -22,9 +22,9 @@ async function sky(city: string, signal: AbortSignal): Promise<string> {
 
 async function headlines(): Promise<string> {
   // "Title - Paper (28 Dec 2026)": only the title is worth hearing.
-  const titles = readNews(await lookup('news', '')).slice(0, 3).map((x) => x.replace(/ \(\d+ \w+ \d+\)$/, '').replace(/ - (?!.* - ).*$/, '').trim());
+  const titles = readNews(await lookup('news', 'artificial intelligence AI technology around the world')).filter(x=>!/csk|cricket|chennai super kings/i.test(x)).slice(0, 3).map((x) => x.replace(/ \(\d+ \w+ \d+\)$/, '').replace(/ - (?!.* - ).*$/, '').trim());
   if (!titles.length) throw new Error('no news');
-  return `In the news: ${titles.map((x) => (/[.!?]$/.test(x) ? x : `${x}.`)).join(' ')}`;
+  return `AI around the world: ${titles.map((x) => (/[.!?]$/.test(x) ? x : `${x}.`)).join(' ')}`;
 }
 
 async function battery(): Promise<string> {

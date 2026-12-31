@@ -58,7 +58,7 @@ it('lets a linked PC give its own brief, with mail and calendar', () => {
 
 it('says the day, the weather and three headlines, without the papers’ names', async () => {
   expect(await brief()).toBe(
-    'Good morning. It’s Monday, 28 December. In Pune it’s 18 degrees and clear. Today: partly cloudy, 14 to 30 degrees. In the news: Metro line opens. Rain ends early! Team wins final.',
+    'Good morning. It’s Monday, 28 December. In Pune it’s 18 degrees and clear. Today: partly cloudy, 14 to 30 degrees. AI around the world: Metro line opens. Rain ends early! Team wins final.',
   );
 });
 

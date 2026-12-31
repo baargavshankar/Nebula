@@ -6,7 +6,7 @@
  */
 import { invoke } from '@tauri-apps/api/core';
 
-type Notice = { key: string; app: string; who: string; text: string; code: boolean; hidden?: boolean; chat: boolean; canReply: boolean };
+type Notice = { key: string; pkg?: string; ts?: number; app: string; who: string; text: string; code: boolean; hidden?: boolean; chat: boolean; canReply: boolean };
 export type ClearScope = 'all' | 'whatsapp' | 'gmail';
 type Ask = { do: 'read'; chats: boolean; from: string } | { do: 'reply'; to: string; text: string } | { do: 'clear'; scope: ClearScope };
 
@@ -110,7 +110,7 @@ export const replyWaits = (): boolean => !!waiting || !!clearWaiting;
 /** "Stop" and "cancel" silence Nebula before anything else hears them: they are a no as well. */
 export const dropReply = (): void => void (waiting = clearWaiting = null);
 
-async function notices(): Promise<Notice[] | string> {
+export async function fetchNotices(): Promise<Notice[] | string> {
   for (let i = 0; ; i++) {
     const got = await invoke<{ state: string; items: Notice[] }>('plugin:ultronnotice|list');
     if (got.state === 'ready') return got.items;
@@ -206,7 +206,7 @@ export async function noticeCommand(said: string, linked = false): Promise<strin
     clearWaiting = { until: Date.now() + WAIT };
     return 'Clear all notifications? Say yes or no.';
   }
-  const got = await notices().catch(() => null);
+  const got = await fetchNotices().catch(() => null);
   if (!got || typeof got === 'string') return got;
   if (ask.do === 'read') return readOut(got, ask);
   const from = got.filter((n) => n.canReply && !n.code && !n.hidden && isOf(n, ask.to));
