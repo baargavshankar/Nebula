@@ -16,10 +16,13 @@
  * Login codes / banking notifications must never be read aloud — the caller
  * keeps the existing NoticeRules/PilotRules filtering before using this.
  *
- * Also planned (Baargav said yes, 2026-12-31): "Nebula, clear
- * notifications" — clear all, or only WhatsApp, or only Gmail. Design/stub
- * at the bottom of this file; NOT wired to Android yet.
+ * Also (Baargav said yes, 2026-12-31): "Nebula, clear notifications" —
+ * clear all, or only WhatsApp, or only Gmail. Wired at the bottom of this
+ * file and in notices.ts, through Android notification access
+ * (NoticeService), never Pilot/Accessibility.
  */
+
+import { clearOnPhone } from './notices';
 
 export type BriefSource = 'whatsapp' | 'gmail' | 'other';
 
@@ -41,7 +44,7 @@ export type MessageBriefSettings = {
   speakOnArrival: boolean;
   /** Also include both sources in the scheduled morning/evening brief. */
   includeInDailyBrief: boolean;
-  /** "Clear notifications" voice command settings (see stub below). */
+  /** "Clear notifications" voice command settings (see below). */
   clearNotifications?: ClearNotificationsSettings;
 };
 
@@ -54,7 +57,7 @@ export const DEFAULT_MESSAGE_BRIEF: MessageBriefSettings = {
 };
 
 const WHATSAPP_PACKAGES = new Set(['com.whatsapp', 'com.whatsapp.w4b']);
-const GMAIL_PACKAGES = new Set(['com.google.android.gm']);
+const GMAIL_PACKAGES = new Set(['com.google.android.gm', 'com.google.android.gm.lite']); // Gmail, Gmail Go
 
 /** Classify an Android notification by its app package name. */
 export function sourceOfPackage(packageName: string): BriefSource {
@@ -95,26 +98,26 @@ export function connectGmail(): { ok: false; reason: string } {
 }
 
 /**
- * "Nebula, clear notifications" — design/stub (Baargav said yes 2026-12-31).
+ * "Nebula, clear notifications" (Baargav said yes 2026-12-31).
  *
  * Voice phrases (after the "Nebula" wake word):
  *  - "clear notifications" / "clear all notifications"  -> scope 'all'
  *  - "clear WhatsApp notifications"                     -> scope 'whatsapp'
  *  - "clear Gmail notifications" / "clear mail notifications" -> 'gmail'
  *
- * How it will work on Android (not wired yet):
+ * How it works on Android (NoticePlugin.clear in NoticePlugin.kt, via clearOnPhone in notices.ts):
  *  - Needs the same notification-access permission as the briefings above:
  *    Baargav grants it himself in Android Settings > Notification access
  *    for Nebula's NoticeService (NotificationListenerService). Without it,
  *    Nebula must say so and offer to open that settings screen — never
  *    pretend it cleared anything.
- *  - scope 'all': NoticeService.cancelAllNotifications().
- *  - scope 'whatsapp' / 'gmail': iterate
- *    NoticeService.getActiveNotifications(), keep only keys whose package
- *    matches sourceOfPackage() above, then cancelNotification(key) each.
- *    The frontend will call this through a Tauri command; that native
- *    bridge does not exist yet, so clearNotifications() below is a safe
- *    no-op stub that only reports what it WOULD do.
+ *  - Every scope: iterate NoticeService.getActiveNotifications(), keep
+ *    only the keys in scope (all, or the WhatsApp/Gmail packages above),
+ *    then cancelNotification(key) each. Per-key instead of
+ *    cancelAllNotifications(), so the cleared/couldNotClear counts are
+ *    real and Nebula's own notifications are never taken. The native side
+ *    also refuses scope 'all' unless confirmed, so the yes below cannot
+ *    be skipped by another caller.
  *  - Honest limit: some notifications cannot be dismissed by any app —
  *    ongoing/foreground-service notifications (calls in progress, music
  *    playing, downloads, VPN, etc.) and a few system ones stay. Nebula
@@ -128,7 +131,9 @@ export function connectGmail(): { ok: false; reason: string } {
  *    word could wipe notifications Baargav still needs. Default:
  *    confirmBeforeClearAll = true — for scope 'all' Nebula asks once
  *    ("Clear all notifications? Say yes or no") and only clears on yes.
- *    Baargav can turn the confirmation off in settings once he trusts it.
+ *    The voice path (notices.ts) always asks; a settings switch to turn
+ *    it off is not plumbed yet, so clearNotifications() below is the only
+ *    caller that can honour confirmBeforeClearAll = false.
  *    Scoped clears (WhatsApp-only / Gmail-only) do not ask, since the
  *    phrase already names exactly what goes.
  *  - Never auto-clear on a schedule or on arrival unless Baargav
@@ -168,24 +173,27 @@ export type ClearResult =
   | { ok: true; cleared: number; couldNotClear: number };
 
 /**
- * Stub until the native Tauri/NoticeService bridge is built. It never
- * clears anything; it only enforces the confirmation rule and explains.
- * When wired, replace the final return with the native call described
- * above and report the real cleared/couldNotClear counts.
+ * Clears through the native bridge, enforcing the confirmation rule first.
+ * Without notification access nothing is cleared: Android's own
+ * notification-access page is opened (by clearOnPhone) and the reason says
+ * so — never Pilot, and never a pretend success.
  */
-export function clearNotifications(
+export async function clearNotifications(
   scope: ClearScope,
   opts: { confirmed?: boolean; settings?: ClearNotificationsSettings } = {},
-): ClearResult {
+): Promise<ClearResult> {
   const settings = opts.settings ?? DEFAULT_CLEAR_NOTIFICATIONS;
   if (scope === 'all' && settings.confirmBeforeClearAll && !opts.confirmed) {
     return { ok: false, needsConfirmation: true, prompt: 'Clear all notifications? Say yes or no.' };
   }
-  return {
-    ok: false,
-    reason:
-      'Clearing notifications is not wired yet. It will use Android notification access ' +
-      '(NoticeService cancelAllNotifications / cancelNotification) once Baargav grants it; ' +
-      'ongoing notifications like calls or music cannot be dismissed.',
-  };
+  // The native side demands a yes for 'all' even if the setting is off:
+  // reaching here with the setting off is the user's standing yes.
+  const got = await clearOnPhone(scope, scope === 'all').catch(() => null);
+  if (!got) return { ok: false, reason: 'I couldn’t clear them. Try again in a moment.' };
+  if (got.state === 'off') {
+    return { ok: false, reason: 'Allow Nebula on the page I opened, then ask me again. Android calls it notification access.' };
+  }
+  if (got.state === 'old') return { ok: false, reason: 'This phone’s Android is too old for that.' };
+  if (got.state !== 'ready') return { ok: false, reason: 'Android hasn’t given me your notifications yet. Try again in a moment.' };
+  return { ok: true, cleared: got.cleared, couldNotClear: got.couldNotClear };
 }

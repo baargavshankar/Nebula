@@ -1,15 +1,18 @@
 /**
- * "Read my notifications", "Any messages from Ravi?" and "Reply to Ravi that I'm on my way", without an AI:
- * the words stay between this phone and its voice (NoticePlugin.kt). A reply goes out only after your yes.
+ * "Read my notifications", "Any messages from Ravi?", "Reply to Ravi that I'm on my way" and
+ * "Clear notifications" / "Clear WhatsApp notifications" / "Clear Gmail notifications", without an AI:
+ * the words stay between this phone and its voice (NoticePlugin.kt). A reply goes out only after your yes,
+ * and clearing everything asks first too. All of it uses Android notification access, never Pilot.
  */
 import { invoke } from '@tauri-apps/api/core';
 
 type Notice = { key: string; app: string; who: string; text: string; code: boolean; hidden?: boolean; chat: boolean; canReply: boolean };
-type Ask = { do: 'read'; chats: boolean; from: string } | { do: 'reply'; to: string; text: string };
+export type ClearScope = 'all' | 'whatsapp' | 'gmail';
+type Ask = { do: 'read'; chats: boolean; from: string } | { do: 'reply'; to: string; text: string } | { do: 'clear'; scope: ClearScope };
 
 // Not \W: that also strips Hindi letters.
-const START = /^[^\p{L}\p{M}\p{N}]*(?:(?:hey|ok|okay)\s+)?(?:ultron[\s,.!]+)?(?:(?:please|can you|could you)\s+)*/iu;
-const END = /(?:[\s,]+(?:please|ultron|sir))*[\s.!?।]*$/iu;
+const START = /^[^\p{L}\p{M}\p{N}]*(?:(?:hey|ok|okay)\s+)?(?:(?:nebula|ultron)[\s,.!]+)?(?:(?:please|can you|could you)\s+)*/iu;
+const END = /(?:[\s,]+(?:please|nebula|ultron|sir))*[\s.!?।]*$/iu;
 const WHAT = '(?:text )?(notifications?|messages?|texts)'; // not "text": "read the text" is for the camera
 const FROM = '(?: (?:from|on|in) (?:my )?(.{2,40}?))?';
 const READ: [RegExp, (m: RegExpMatchArray) => [string, string | undefined]][] = [
@@ -20,6 +23,11 @@ const READ: [RegExp, (m: RegExpMatchArray) => [string, string | undefined]][] = 
   [/^(?:what did i miss|what have i missed|did i miss anything)$/i, () => ['notifications', '']],
 ];
 const REPLY = /^(?:reply|answer|respond|write back) to (.{2,40}?)(?:\s*[:,]\s*|\s+(?:that|saying|and say|and tell (?:him|her|them)(?: that)?)\s+)(.{1,500})$/i;
+// Not "delete": that could mean the messages themselves. Clearing only takes them off the shade.
+const CLEAR = [
+  /^(?:clear|dismiss)(?: all)?(?: of)?(?: my| the)?(?: (whatsapp|gmail|mail))? notifications?(?: (?:from|on|in) (?:my )?(whatsapp|gmail|mail))?$/i,
+  /^(?:clear|dismiss)(?: all)? (whatsapp|gmail|mail)$/i,
+];
 
 const ON_PHONE = /\s+(?:on|from) (?:my|the|this) phone$/i;
 
@@ -32,6 +40,13 @@ export function noticeAsk(said: string, linked = false): Ask | null {
   // Your words as you said them: a "?" or a "please" at the end belongs to the message.
   const back = (linked ? text : all).match(REPLY);
   if (back) return { do: 'reply', to: back[1], text: back[2] };
+  for (const pattern of CLEAR) {
+    const m = text.match(pattern);
+    if (!m) continue;
+    const apps = [m[1], m[2]].filter(Boolean).map((a) => a.toLowerCase());
+    if (new Set(apps.map((a) => (a === 'whatsapp' ? a : 'gmail'))).size > 1) return null; // two apps named: not clear which
+    return { do: 'clear', scope: !apps.length ? 'all' : apps[0] === 'whatsapp' ? 'whatsapp' : 'gmail' };
+  }
   for (const [pattern, take] of READ) {
     const m = text.match(pattern);
     if (!m) continue;
@@ -81,15 +96,19 @@ export function readOut(all: Notice[], ask: { chats: boolean; from: string }): s
   return [count, ...lines.map((l) => l.say), more > 0 ? `And ${more} more. Say an app or a name to hear those.` : ''].filter(Boolean).join(' ');
 }
 
-const OFF = 'Allow Ultron on the page I opened, then ask me again. Android calls it notification access. I read them only when you ask, and no AI sees them.';
+const OFF = 'Allow Nebula on the page I opened, then ask me again. Android calls it notification access. I read them only when you ask, and no AI sees them.';
 const WAIT = 60_000;
 const YES = /^(?:yes|yeah|yep|sure|ok|okay|send|send it|yes send it|go ahead|हाँ|हां|भेजो|haan|sim|sí)$/;
+const YES_CLEAR = /^(?:yes|yeah|yep|sure|ok|okay|clear|clear them|go ahead|हाँ|हां|haan|sim|sí)$/;
 const NO = /^(?:no|nope|cancel|stop|don t(?: send(?: it)?)?|do not send(?: it)?|नहीं|नही|nahi|nahin|não)$/;
 /** The reply that waits for your yes. */
 let waiting: { key: string; to: string; text: string; until: number } | null = null;
-export const replyWaits = (): boolean => !!waiting;
-/** "Stop" and "cancel" silence Ultron before anything else hears them: they are a no as well. */
-export const dropReply = (): void => void (waiting = null);
+/** Clearing everything waits for your yes too: a misheard wake word must not wipe the shade. */
+let clearWaiting: { until: number } | null = null;
+/** A yes or no is being waited for (a reply, or clearing all): the page shows its confirm hint. */
+export const replyWaits = (): boolean => !!waiting || !!clearWaiting;
+/** "Stop" and "cancel" silence Nebula before anything else hears them: they are a no as well. */
+export const dropReply = (): void => void (waiting = clearWaiting = null);
 
 async function notices(): Promise<Notice[] | string> {
   for (let i = 0; ; i++) {
@@ -104,6 +123,59 @@ async function notices(): Promise<Notice[] | string> {
     if (i >= 5) return 'Android hasn’t given me your notifications yet. Try again in a moment.';
     await new Promise((r) => setTimeout(r, 500));
   }
+}
+
+export type ClearOutcome = { state: string; cleared: number; couldNotClear: number };
+
+/**
+ * Clears on the phone through notification access (NoticePlugin.clear), never Pilot. The native side
+ * refuses scope 'all' without confirmed, so no caller can skip the yes. When it is not allowed yet,
+ * Android's own notification-access page is opened and state says 'off': nothing was cleared.
+ */
+export async function clearOnPhone(scope: ClearScope, confirmed: boolean): Promise<ClearOutcome> {
+  for (let i = 0; ; i++) {
+    const got = await invoke<ClearOutcome>('plugin:ultronnotice|clear', { scope, confirmed });
+    if (got.state !== 'waking') {
+      if (got.state === 'off') await invoke('plugin:ultronnotice|allow').catch(() => undefined);
+      return got;
+    }
+    // Allowed, and Android is still connecting it.
+    if (i >= 5) return got;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+
+const SCOPE_NAME: Record<ClearScope, string> = { all: '', whatsapp: 'WhatsApp ', gmail: 'Gmail ' };
+
+/** What Nebula says after clearing: real counts, and the ones Android will not let any app dismiss. */
+export function clearedSpeech(scope: ClearScope, got: ClearOutcome): string {
+  if (got.state === 'old') return 'This phone’s Android is too old for that.';
+  if (got.state === 'off') return OFF;
+  if (got.state !== 'ready') return 'Android hasn’t given me your notifications yet. Try again in a moment.';
+  const name = SCOPE_NAME[scope];
+  const stay = got.couldNotClear
+    ? ` ${got.couldNotClear} couldn’t be cleared: ongoing ones, like a call or music playing, have to stay.`
+    : '';
+  if (!got.cleared) return got.couldNotClear ? `I couldn’t clear any ${name}notifications.${stay}` : `No ${name}notifications to clear.`;
+  const done = scope === 'all' && !got.couldNotClear ? `Cleared all ${got.cleared} notification${got.cleared === 1 ? '' : 's'}.` : `Cleared ${got.cleared} ${name}notification${got.cleared === 1 ? '' : 's'}.`;
+  return done + stay;
+}
+
+async function clearNow(scope: ClearScope, confirmed: boolean): Promise<string> {
+  const got = await clearOnPhone(scope, confirmed).catch(() => null);
+  return got ? clearedSpeech(scope, got) : 'I couldn’t clear them. Try again in a moment.';
+}
+
+/** Your yes or no to clearing everything, or null when none waits. Anything else you say drops it. */
+async function decideClear(said: string): Promise<string | null> {
+  const c = clearWaiting;
+  clearWaiting = null;
+  if (!c) return null;
+  const word = plain(said.replace(START, '').replace(END, ''));
+  if (NO.test(word)) return 'Okay, I won’t clear them.';
+  if (!YES_CLEAR.test(word)) return null;
+  if (Date.now() > c.until) return 'That was a while ago, so I didn’t clear them. Tell me again.';
+  return clearNow('all', true);
 }
 
 /** Your yes or no to a reply, or null when none waits. Anything else you say drops it. */
@@ -123,10 +195,17 @@ async function decide(said: string): Promise<string | null> {
 
 /** Does it: what Ultron says, or null when it was about something else. */
 export async function noticeCommand(said: string, linked = false): Promise<string | null> {
-  const decided = await decide(said);
+  const decided = (await decideClear(said)) ?? (await decide(said));
   if (decided) return decided;
   const ask = noticeAsk(said, linked);
   if (!ask) return null;
+  if (ask.do === 'clear') {
+    // Scoped clears name exactly what goes, so they just go. Clearing all asks once first.
+    if (ask.scope !== 'all') return clearNow(ask.scope, false);
+    waiting = null;
+    clearWaiting = { until: Date.now() + WAIT };
+    return 'Clear all notifications? Say yes or no.';
+  }
   const got = await notices().catch(() => null);
   if (!got || typeof got === 'string') return got;
   if (ask.do === 'read') return readOut(got, ask);
@@ -135,6 +214,7 @@ export async function noticeCommand(said: string, linked = false): Promise<strin
   const people = [...new Set(from.map((n) => n.who))];
   if (people.length > 1) return `Which one: ${people.slice(0, 4).join(', or ')}? Say the reply again with the full name.`;
   const n = from[0];
+  clearWaiting = null;
   waiting = { key: n.key, to: n.who, text: ask.text, until: Date.now() + WAIT };
   return `To ${n.who}${n.app ? ` on ${n.app}` : ''}: “${ask.text}” Shall I send it?`;
 }

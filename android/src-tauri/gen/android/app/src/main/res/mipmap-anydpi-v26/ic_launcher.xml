@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula adaptive icon: same approved core art as in-app (raster crop,
+     feathered to transparent at the edges) over dark navy
+     @color/ic_launcher_background (#04101F). Foreground lives in the
+     mipmap densities; there is deliberately no drawable/ or drawable-v24/
+     ic_launcher_foreground vector, so the stock Android robot / green
+     background can never override it again. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
 </adaptive-icon>

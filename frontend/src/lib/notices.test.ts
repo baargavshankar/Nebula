@@ -1,10 +1,14 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const phone = vi.hoisted(() => ({ list: { state: 'ready', items: [] as object[] }, sent: [] as object[], calls: [] as string[], gone: false }));
+const phone = vi.hoisted(() => ({ list: { state: 'ready', items: [] as object[] }, sent: [] as object[], calls: [] as string[], gone: false, cleared: [] as object[], clearState: 'ready', clearCounts: { cleared: 3, couldNotClear: 0 } }));
 vi.mock('@tauri-apps/api/core', () => ({
   invoke: async (c: string, a?: object) => {
     phone.calls.push(c.split('|')[1]);
     if (c.endsWith('list')) return phone.list;
+    if (c.endsWith('clear')) {
+      phone.cleared.push(a!);
+      return { state: phone.clearState, ...phone.clearCounts };
+    }
     if (c.endsWith('reply')) {
       if (phone.gone) throw new Error('gone');
       phone.sent.push(a!);
@@ -15,7 +19,7 @@ import { dropReply, noticeAsk, noticeCommand, readOut, replyWaits } from './noti
 
 const n = (x: object) => ({ key: 'k', app: 'WhatsApp', who: 'Ravi Kumar', text: 'I am outside', code: false, chat: true, canReply: true, ...x });
 const MAIL = n({ key: 'm', app: 'Gmail', who: 'City Power', text: 'Your bill is ready https://x.org/b', chat: false, canReply: false });
-beforeEach(() => Object.assign(phone, { list: { state: 'ready', items: [n({}), MAIL] }, sent: [], calls: [], gone: false }));
+beforeEach(() => Object.assign(phone, { list: { state: 'ready', items: [n({}), MAIL] }, sent: [], calls: [], gone: false, cleared: [], clearState: 'ready', clearCounts: { cleared: 3, couldNotClear: 0 } }));
 
 it.each([
   ['Read my notifications.', { do: 'read', chats: false, from: '' }],
@@ -66,7 +70,7 @@ it('does not reply to a hidden message', async () => {
 
 it('opens Android’s page when it is not allowed yet', async () => {
   phone.list = { state: 'off', items: [] };
-  expect(await noticeCommand('read my notifications')).toContain('Allow Ultron');
+  expect(await noticeCommand('read my notifications')).toContain('Allow Nebula');
   expect(phone.calls).toEqual(['list', 'allow']);
 });
 
@@ -104,4 +108,45 @@ it('says so when it can’t', async () => {
   phone.gone = true;
   await noticeCommand('reply to Ravi: hello');
   expect(await noticeCommand('send it')).toContain("couldn't send it");
+});
+
+it.each([
+  ['Clear notifications.', { do: 'clear', scope: 'all' }],
+  ['Nebula, clear all my notifications please', { do: 'clear', scope: 'all' }],
+  ['clear WhatsApp notifications', { do: 'clear', scope: 'whatsapp' }],
+  ['clear all WhatsApp notifications', { do: 'clear', scope: 'whatsapp' }],
+  ['clear notifications from Gmail', { do: 'clear', scope: 'gmail' }],
+  ['clear mail notifications', { do: 'clear', scope: 'gmail' }],
+  ['dismiss my notifications', { do: 'clear', scope: 'all' }],
+])('understands clearing: %s', (said, want) => expect(noticeAsk(said)).toEqual(want));
+
+it.each(['clear', 'delete my messages', 'clear WhatsApp notifications from Gmail', 'clear the screen'])(
+  'does not clear on: %s', (said) => expect(noticeAsk(said)).toBeNull());
+
+it('clears WhatsApp or Gmail at once, and says the real counts', async () => {
+  phone.clearCounts = { cleared: 2, couldNotClear: 1 };
+  expect(await noticeCommand('clear WhatsApp notifications')).toContain('Cleared 2 WhatsApp notifications. 1 couldn’t be cleared');
+  expect(phone.cleared).toEqual([{ scope: 'whatsapp', confirmed: false }]);
+  phone.clearCounts = { cleared: 0, couldNotClear: 0 };
+  expect(await noticeCommand('clear Gmail notifications')).toBe('No Gmail notifications to clear.');
+});
+
+it('asks before clearing all, and only clears on a yes', async () => {
+  expect(await noticeCommand('clear all notifications')).toBe('Clear all notifications? Say yes or no.');
+  expect([phone.cleared, replyWaits()]).toEqual([[], true]);
+  expect(await noticeCommand('Yes.')).toBe('Cleared all 3 notifications.');
+  expect([phone.cleared, replyWaits()]).toEqual([[{ scope: 'all', confirmed: true }], false]);
+  expect(await noticeCommand('yes')).toBeNull(); // once
+  for (const [said, answer] of [['No', 'Okay, I won’t clear them.'], ['volume 40', null]] as const) {
+    await noticeCommand('clear notifications');
+    expect(await noticeCommand(said)).toBe(answer);
+    expect(await noticeCommand('yes')).toBeNull();
+  }
+  expect(phone.cleared).toHaveLength(1); // only the first, confirmed clear
+});
+
+it('opens notification access, not Pilot, when it is not allowed yet', async () => {
+  phone.clearState = 'off';
+  expect(await noticeCommand('clear WhatsApp notifications')).toContain('notification access');
+  expect(phone.calls).toEqual(['clear', 'allow']);
 });

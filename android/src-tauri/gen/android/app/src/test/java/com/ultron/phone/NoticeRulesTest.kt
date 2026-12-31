@@ -27,4 +27,22 @@ class NoticeRulesTest {
         assertFalse("an older Android has no such text", NoticeRules.isHidden("", "", emptyList()))
         assertFalse("your own message has no sender", NoticeRules.isHidden("On my way", "", listOf(null)))
     }
+
+    @Test fun clearsOnlyTheAppYouNamed() {
+        assertTrue(NoticeRules.inScope("all", "com.anything"))
+        for (p in listOf("com.whatsapp", "com.whatsapp.w4b")) assertTrue(p, NoticeRules.inScope("whatsapp", p))
+        for (p in listOf("com.google.android.gm", "com.google.android.gm.lite")) assertTrue(p, NoticeRules.inScope("gmail", p))
+        assertFalse(NoticeRules.inScope("whatsapp", "com.google.android.gm"))
+        assertFalse(NoticeRules.inScope("gmail", "com.whatsapp"))
+        assertFalse(NoticeRules.inScope("whatsapp", "com.whatsapp.fake")) // a lookalike package is not WhatsApp
+        assertFalse(NoticeRules.inScope("everything", "com.whatsapp")) // unknown scope clears nothing
+        for (s in listOf("all", "whatsapp", "gmail")) assertTrue(s, NoticeRules.knownScope(s))
+        assertFalse(NoticeRules.knownScope(""))
+    }
+
+    @Test fun leavesOngoingOnesAlone() {
+        assertTrue(NoticeRules.dismissible(0))
+        assertTrue(NoticeRules.dismissible(Notification.FLAG_AUTO_CANCEL or Notification.FLAG_GROUP_SUMMARY))
+        for (f in listOf(Notification.FLAG_ONGOING_EVENT, Notification.FLAG_NO_CLEAR, Notification.FLAG_FOREGROUND_SERVICE)) assertFalse("$f", NoticeRules.dismissible(f))
+    }
 }
