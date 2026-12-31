@@ -18,7 +18,7 @@ import { shouldAutoStartMic, transcriptStandbyHint } from '../lib/handsFree';
 import { useSupporter } from '../lib/early';
 import { checkKey, saveKey } from '../lib/license';
 import { NeuralOrb } from '../lib/neuralOrb';
-import { NebulaTour, VOICE } from '../components/UltronTour';
+import { UltronTour, VOICE } from '../components/UltronTour';
 import { PhoneHud, PilotAbout, PilotButton, useBack, type PilotCard, type Sheet } from '../components/PhoneHud';
 import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
@@ -170,6 +170,11 @@ function loadSettings(): Settings {
     // Nebula rebrand, once: phones that saved the old red orb/humanoid (or never chose)
     // start on the steel-blue brain. After this, Settings choices stick as usual.
     if (onPhone() && saved.nebula !== 1) Object.assign(saved, { nebula: 1, look: 'orb', orb: 'classic', accent: 'ultron' });
+    // Nebula 2: "Hey Nebula" must work without hunting for settings. Wake word
+    // and hands-free listening default ON on the phone (app open; Android does
+    // not let a sideloaded app listen with the screen off). Either switch in
+    // Settings > Voice turns it back off, and that choice then sticks.
+    if (onPhone() && saved.nebulaWake !== 1) Object.assign(saved, { nebulaWake: 1, wakeWord: true, autoListen: true });
     else if (onPhone() && !saved.look) Object.assign(saved, { look: 'orb', orb: 'classic' });
     if (!HAS_BROWSER_VOICE && !onNativePhone() && saved.engine === 'browser') saved.engine = 'ultron'; // it would be silent
     return { ...DEFAULTS, ...saved };
@@ -1027,7 +1032,9 @@ export function UltronPage() {
         // Hindi needs a Hindi voice: an English one mangles it
         const hindi = isHindi(text);
         // Android's WebView has no speechSynthesis: the phone's own voice instead.
-        if (onNativePhone()) return void speakNative(text, hindi ? 'hi-IN' : s.lang, isMaleVoice(s.kokoroVoice), s.rate).catch(() => undefined).then(resolve);
+        if (onNativePhone()) return void speakNative(text, hindi ? 'hi-IN' : s.lang, isMaleVoice(s.kokoroVoice), s.rate)
+          .catch((e) => setLog((l) => [...l, { role: 'system', text: `Voice: ${(e as Error)?.message ?? e}. Check media volume, or Android Settings > Apps > Nebula.` }]))
+          .then(resolve);
         if (!HAS_BROWSER_VOICE) return resolve(); // the reply is still on screen
         const u = new SpeechSynthesisUtterance(text);
         const v = hindi ? speechSynthesis.getVoices().find((x) => x.lang === 'hi-IN') : pickBrowserVoice(s.browserVoice);
@@ -1511,7 +1518,7 @@ export function UltronPage() {
       if (said.length < 2 || /^(thank you\.?|you\.?|bye\.?|\.+)$/i.test(said)) return ignore('sounded like noise');
       if (settingsRef.current.wakeWord) {
         // ponytail: fuzzy list of how speech-to-text tends to mishear "Ultron".
-        const WAKE = /\b(nebula|nebulas|nebulla|nebulaa|ultron|ultrons|ultran|altron|alltron|all tron|ul tron|ultra on)\b/i; // Nebula first; Ultron kept so old habits still wake it
+        const WAKE = /\b(nebula|nebulas|nebulla|nebulaa|nebulah|nebula's|nebula s|nibula|ultron|ultrons|ultran|altron|alltron|all tron|ul tron|ultra on)\b/i; // Nebula first; Ultron kept so old habits still wake it
         // Only the first question needs the wake word; follow-ups within
         // FOLLOW_UP_MS of Ultron finishing a reply are heard directly.
         const awake = Date.now() < awakeRef.current;
@@ -1742,11 +1749,21 @@ export function UltronPage() {
   // Hands-free mode: auto-start listening once per session (and after the tour closes),
   // without overriding an explicit manual mute/stop later in the same session.
   const autoListenAttemptedRef = useRef(false);
+  const startListening = useCallback(() => {
+    // Android standalone: the phone's own recognizer (listenOnce loop in
+    // resume), not getUserMedia, which the WebView cannot grant the same way.
+    if (onNativePhone()) {
+      if (!phoneEarsRef.current) { phoneEarsRef.current = true; resume(); }
+      return;
+    }
+    void startMic();
+  }, [resume, startMic]);
   const toggleHandsFree = (next: boolean) => {
     update({ autoListen: next });
     if (!next) {
       autoListenAttemptedRef.current = false;
-      if (streamRef.current || phoneEarsRef.current) stopMic();
+      if (phoneEarsRef.current) { phoneEarsRef.current = false; stopNative(); go('idle'); }
+      else if (streamRef.current) stopMic();
       return;
     }
     if (
@@ -1759,7 +1776,7 @@ export function UltronPage() {
       })
     ) {
       autoListenAttemptedRef.current = true;
-      void startMic();
+      startListening();
     }
   };
   useEffect(() => {
@@ -1777,9 +1794,9 @@ export function UltronPage() {
       })
     ) {
       autoListenAttemptedRef.current = true;
-      void startMic();
+      startListening();
     }
-  }, [settings.autoListen, tour, startMic]);
+  }, [settings.autoListen, tour, startListening]);
 
   // The follow-up countdown is the only thing that needs a render every second; the
   // header clock ticks in its own small component, so the whole HUD doesn't re-render.
@@ -2487,6 +2504,7 @@ export function UltronPage() {
           settings={settings}
           update={update}
           onReset={() => (update(DEFAULTS), setLook(DEFAULTS.look))}
+          onHandsFree={toggleHandsFree}
           onLook={(l, orb) => (update({ look: l, orb }), setLook(l))}
           accents={ACCENTS}
           pcVoices={KOKORO_VOICES}

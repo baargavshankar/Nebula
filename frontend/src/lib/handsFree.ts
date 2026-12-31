@@ -7,31 +7,30 @@ export type AutoStartMicInput = {
 };
 
 /**
- * Decide whether the HUD should automatically open the microphone on mount or
- * when returning from the onboarding tour. Uses `alreadyAttempted` so a manual
- * mute/stop by the user is respected for the rest of the session.
+ * Decide whether Nebula should start listening on its own (hands-free).
+ * Phones included: on Android standalone the caller uses the phone's own
+ * recognizer loop, so "Hey Nebula" works with the app open and no tap.
+ * (It still cannot listen with the screen off / app closed — Android does
+ * not allow that for a sideloaded app.) `alreadyAttempted` makes a manual
+ * mute/stop stick for the rest of the session.
  */
 export function shouldAutoStartMic({
   autoListen,
   tourOpen,
-  onPhone,
   alreadyAttempted,
   micActive,
 }: AutoStartMicInput): boolean {
   if (!autoListen) return false;
-  if (tourOpen || onPhone || alreadyAttempted || micActive) return false;
+  if (tourOpen || alreadyAttempted || micActive) return false;
   return true;
 }
 
-/**
- * Standby hint shown in the empty transcript area so new users know how to
- * talk either by hotkey/orb or with Hands-free enabled.
- */
+/** Standby hint shown in the empty transcript area. */
 export function transcriptStandbyHint(autoListen: boolean, wakeWord: boolean): string {
   if (autoListen) {
     return wakeWord
-      ? 'Hands-free is on — say “Ultron”, then speak. You can also press Space or type below.'
-      : 'Hands-free is on — speak anytime without pressing Space. You can also type below.';
+      ? 'Listening — say “Hey Nebula”, then speak. You can also tap the brain or type below.'
+      : 'Hands-free is on — speak anytime. You can also tap the brain or type below.';
   }
-  return 'Press Space, tap the core, or enable Hands-free to speak. You can also type below.';
+  return 'Tap the brain to talk, or turn on Hands-free in Settings to say “Hey Nebula”.';
 }

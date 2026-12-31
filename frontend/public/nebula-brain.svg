@@ -1,20 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="96" fill="#04101f"/>
-  <!-- Nebula brain icon: steel-blue glowing hemispheres, violet synapse links, silver nodes, fissure, gyri folds, synapse nodes.
-       Source asset for the app icon; export PNG sizes from this before release. -->
-  <g fill="none" stroke="#4db8e8" stroke-width="14" stroke-linecap="round">
-    <path d="M246 96c-58-26-128 8-142 66-34 14-48 58-30 92-16 38 8 80 44 88 8 34 46 56 82 44 20 14 46 12 46-8V120c0-12 0-20 0-24z"/>
-    <path d="M266 96c58-26 128 8 142 66 34 14 48 58 30 92 16 38-8 80-44 88-8 34-46 56-82 44-20 14-46 12-46-8V120c0-12 0-20 0-24z"/>
-    <path d="M140 190c26-18 54-6 62 18M128 300c24 16 52 10 66-12M372 190c-26-18-54-6-62 18M384 300c-24 16-52 10-66-12"/>
-    <path d="M180 130c20 22 18 48 2 66M332 130c-20 22-18 48-2 66M196 356c-4-26 10-44 32-50M316 356c4-26-10-44-32-50"/>
+  <!-- Nebula brain icon: clear two-hemisphere human brain, steel-blue outline,
+       gyri folds, sparse violet synapse links and silver dots. Same brain as
+       the in-app core (frontend/src/lib/neuralSphere.ts). -->
+  <g fill="#4db8e8" fill-opacity="0.14" stroke="#4db8e8" stroke-width="15" stroke-linejoin="round">
+    <path d="M249 80C186 51 108 76 92 137C47 166 47 236 76 268C51 318 67 375 112 391C121 440 182 457 215 428C236 449 249 436 249 404C253 338 246 276 252 215C256 154 252 112 249 80Z"/>
+    <path d="M263 80C326 51 404 76 420 137C465 166 465 236 436 268C461 318 445 375 400 391C391 440 330 457 297 428C276 449 263 436 263 404C259 338 266 276 260 215C256 154 260 112 263 80Z"/>
   </g>
-  <g fill="#d7e6f2">
-    <circle cx="168" cy="238" r="12"/><circle cx="226" cy="168" r="10"/>
-    <circle cx="344" cy="238" r="12"/><circle cx="286" cy="168" r="10"/>
-    <circle cx="196" cy="330" r="10"/><circle cx="316" cy="330" r="10"/>
-    <circle cx="256" cy="262" r="13"/>
+  <path d="M149 137L207 108M149 137L117 207M149 137L178 186M207 108L227 170M178 186L227 170M117 207L137 285M178 186L194 260M227 170L231 240M194 260L231 240M137 285L166 350M194 260L219 326M166 350L129 363M166 350L199 391M219 326L199 391M219 326L236 383M199 391L236 383M363 137L305 108M363 137L395 207M363 137L334 186M305 108L285 170M334 186L285 170M395 207L375 285M334 186L318 260M285 170L281 240M318 260L281 240M375 285L346 350M318 260L293 326M346 350L383 363M346 350L313 391M293 326L313 391M293 326L276 383M313 391L276 383M231 240L256 219M281 240L256 219M219 326L256 301M293 326L256 301M256 219L256 301" stroke="#7a5cff" stroke-width="5" opacity="0.55" fill="none"/>
+  <g fill="none" stroke="#4db8e8" stroke-width="11" stroke-linecap="round" opacity="0.8">
+    <path d="M211 129Q170 108 137 149"/>
+    <path d="M223 199Q178 174 141 207"/>
+    <path d="M129 186Q100 223 125 260"/>
+    <path d="M215 276Q174 252 137 281"/>
+    <path d="M207 346Q166 326 133 354"/>
+    <path d="M219 391Q186 375 162 400"/>
+    <path d="M301 129Q342 108 375 149"/>
+    <path d="M289 199Q334 174 371 207"/>
+    <path d="M383 186Q412 223 387 260"/>
+    <path d="M297 276Q338 252 375 281"/>
+    <path d="M305 346Q346 326 379 354"/>
+    <path d="M293 391Q326 375 350 400"/>
   </g>
-  <g stroke="#7a5cff" stroke-width="5" opacity="0.65">
-    <path d="M168 238 226 168M344 238 286 168M168 238 256 262M344 238 256 262M196 330 256 262M316 330 256 262"/>
-  </g>
+  <g fill="#d7e6f2"><circle cx="149" cy="137" r="9"/><circle cx="207" cy="108" r="9"/><circle cx="117" cy="207" r="9"/><circle cx="178" cy="186" r="9"/><circle cx="227" cy="170" r="9"/><circle cx="137" cy="285" r="9"/><circle cx="194" cy="260" r="9"/><circle cx="231" cy="240" r="9"/><circle cx="166" cy="350" r="9"/><circle cx="219" cy="326" r="9"/><circle cx="129" cy="363" r="9"/><circle cx="199" cy="391" r="9"/><circle cx="236" cy="383" r="9"/><circle cx="363" cy="137" r="9"/><circle cx="305" cy="108" r="9"/><circle cx="395" cy="207" r="9"/><circle cx="334" cy="186" r="9"/><circle cx="285" cy="170" r="9"/><circle cx="375" cy="285" r="9"/><circle cx="318" cy="260" r="9"/><circle cx="281" cy="240" r="9"/><circle cx="346" cy="350" r="9"/><circle cx="293" cy="326" r="9"/><circle cx="383" cy="363" r="9"/><circle cx="313" cy="391" r="9"/><circle cx="276" cy="383" r="9"/><circle cx="256" cy="219" r="9"/><circle cx="256" cy="301" r="9"/></g>
 </svg>
