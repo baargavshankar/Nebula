@@ -18,7 +18,7 @@ import { shouldAutoStartMic, transcriptStandbyHint } from '../lib/handsFree';
 import { useSupporter } from '../lib/early';
 import { checkKey, saveKey } from '../lib/license';
 import { NeuralOrb } from '../lib/neuralOrb';
-import { UltronTour, VOICE } from '../components/UltronTour';
+import { NebulaTour, VOICE } from '../components/UltronTour';
 import { PhoneHud, PilotAbout, PilotButton, useBack, type PilotCard, type Sheet } from '../components/PhoneHud';
 import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';

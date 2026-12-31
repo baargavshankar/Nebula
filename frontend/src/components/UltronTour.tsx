@@ -46,7 +46,7 @@ export function loadVoice(onOk: (v: NonNullable<Voice>) => void, onErr: (why: st
   };
 }
 
-export function UltronTour({ start, onClose }: { start: number; onClose: () => void }) {
+export function NebulaTour({ start, onClose }: { start: number; onClose: () => void }) {
   const [step, setStep] = useState(start);
   const [voice, setVoice] = useState<Voice>(null);
   const [voiceErr, setVoiceErr] = useState('');
